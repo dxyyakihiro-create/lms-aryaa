@@ -22,22 +22,78 @@ const initialUjian = [
     id: 1,
     judul: "Kuis Basis Data Bab 1",
     mapel: "Basis Data",
+    durasi: 10,
     st: "Belum dikerjakan",
     file: null,
-    q: [
-      { t: "Kepanjangan ERD adalah...", o: ["Entity Relationship Diagram", "Entity Record Data", "Extended Relation Design"], a: 0 },
-      { t: "Kunci unik pada sebuah tabel disebut...", o: ["Foreign Key", "Primary Key", "Index Key"], a: 1 },
+    hasil: null,
+    soal: [
+      { tipe: "pg", t: "Kepanjangan ERD adalah...", o: ["Entity Relationship Diagram", "Entity Record Data", "Extended Relation Design"], a: 0 },
+      { tipe: "pg", t: "Kunci unik pada sebuah tabel disebut...", o: ["Foreign Key", "Primary Key", "Index Key"], a: 1 },
+      { tipe: "pg", t: "Perintah SQL untuk mengambil data dari tabel adalah...", o: ["INSERT", "SELECT", "UPDATE"], a: 1 },
+      { tipe: "esai", t: "Jelaskan perbedaan Primary Key dan Foreign Key beserta contohnya!" },
     ],
   },
   {
     id: 2,
     judul: "Ujian Harian HTML & CSS",
     mapel: "Pemrograman Web",
+    durasi: 15,
     st: "Belum dikerjakan",
     file: null,
-    q: [
-      { t: "Tag untuk membuat tautan adalah...", o: ["<link>", "<a>", "<href>"], a: 1 },
-      { t: "Properti CSS untuk warna teks adalah...", o: ["color", "font-color", "text-style"], a: 0 },
+    hasil: null,
+    soal: [
+      { tipe: "pg", t: "Tag untuk membuat tautan adalah...", o: ["<link>", "<a>", "<href>"], a: 1 },
+      { tipe: "pg", t: "Properti CSS untuk warna teks adalah...", o: ["color", "font-color", "text-style"], a: 0 },
+      { tipe: "pg", t: "Tag semantik untuk bagian navigasi adalah...", o: ["<nav>", "<div>", "<menu>"], a: 0 },
+      { tipe: "esai", t: "Jelaskan fungsi flexbox pada CSS dan berikan satu contoh penggunaannya!" },
+      { tipe: "esai", t: "Sebutkan tiga keuntungan menggunakan semantic tag pada HTML!" },
+    ],
+  },
+];
+
+const initialKuis = [
+  {
+    id: 1,
+    judul: "Kuis Basis Data Bab 1",
+    mapel: "Basis Data",
+    tanggal: "12 Sep 2026",
+    durasi: 10,
+    st: "Belum dikerjakan",
+    hasil: null,
+    soal: [
+      { tipe: "pg", t: "Kepanjangan ERD adalah...", o: ["Entity Relationship Diagram", "Entity Record Data", "Extended Relation Design", "Entity Relation Detail"], a: 0 },
+      { tipe: "pg", t: "Kunci unik pada sebuah tabel disebut...", o: ["Foreign Key", "Primary Key", "Index Key", "Candidate Key"], a: 1 },
+      { tipe: "pg", t: "Perintah SQL untuk mengambil data adalah...", o: ["INSERT", "SELECT", "UPDATE", "DELETE"], a: 1 },
+      { tipe: "esai", t: "Jelaskan perbedaan Primary Key dan Foreign Key beserta contohnya!" },
+    ],
+  },
+  {
+    id: 2,
+    judul: "Kuis HTML Dasar",
+    mapel: "Pemrograman Web",
+    tanggal: "14 Sep 2026",
+    durasi: 8,
+    st: "Belum dikerjakan",
+    hasil: null,
+    soal: [
+      { tipe: "pg", t: "Tag untuk membuat tautan adalah...", o: ["<link>", "<a>", "<href>", "<url>"], a: 1 },
+      { tipe: "pg", t: "Tag untuk judul paling besar adalah...", o: ["<h6>", "<head>", "<h1>", "<title>"], a: 2 },
+      { tipe: "pg", t: "Atribut untuk menampilkan teks alternatif gambar adalah...", o: ["alt", "src", "title", "name"], a: 0 },
+      { tipe: "esai", t: "Sebutkan tiga contoh semantic tag pada HTML dan fungsinya!" },
+    ],
+  },
+  {
+    id: 3,
+    judul: "Kuis Model OSI",
+    mapel: "Jaringan Komputer",
+    tanggal: "18 Sep 2026",
+    durasi: 5,
+    st: "Belum dikerjakan",
+    hasil: null,
+    soal: [
+      { tipe: "pg", t: "Jumlah layer pada model OSI adalah...", o: ["5", "6", "7", "8"], a: 2 },
+      { tipe: "pg", t: "Layer yang mengatur pengalamatan IP adalah...", o: ["Network", "Transport", "Session", "Physical"], a: 0 },
+      { tipe: "pg", t: "Perangkat yang bekerja pada layer Network adalah...", o: ["Hub", "Switch", "Router", "Repeater"], a: 2 },
     ],
   },
 ];
@@ -59,6 +115,7 @@ const PAGES = [
   ["materi", "Materi"],
   ["ujian", "Assessment"],
   ["tugas", "Tugas"],
+  ["kuis", "Kuis"],
   ["nilai", "Nilai"],
   ["info", "Pengumuman"],
   ["profil", "Profil"],
@@ -109,23 +166,50 @@ function MateriRow({ m, onView, onDownload }) {
 }
 
 function UjianRow({ u, onQuiz, onUpload }) {
+  const sudah = !!u.hasil;
   const ok = u.st !== "Belum dikerjakan";
+  const pg = u.soal.filter((q) => q.tipe === "pg").length;
+  const esai = u.soal.length - pg;
   return (
     <div className="row">
       <div>
         <b>{u.judul}</b>
         <div className="mu">
-          {u.mapel}
+          {u.mapel} · {u.durasi} menit · {pg} PG{esai ? " + " + esai + " esai" : ""}
           {u.file ? " · " + u.file : ""}
         </div>
       </div>
       <div className="acts">
         <span className={"badge" + (ok ? " ok" : "")}>{u.st}</span>
         <button className="btn p" onClick={() => onQuiz(u.id)}>
-          Kerjakan
+          {sudah ? "Lihat Hasil" : "Kerjakan"}
         </button>
-        <button className="btn" onClick={() => onUpload("u" + u.id)}>
-          Upload jawaban
+        {!sudah && (
+          <button className="btn" onClick={() => onUpload("u" + u.id)}>
+            Upload jawaban
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function KuisRow({ k, onStart }) {
+  const sudah = !!k.hasil;
+  const pg = k.soal.filter((q) => q.tipe === "pg").length;
+  const esai = k.soal.length - pg;
+  return (
+    <div className="row">
+      <div>
+        <b>{k.judul}</b>
+        <div className="mu">
+          {k.mapel} · tanggal {k.tanggal} · {k.durasi} menit · {pg} PG{esai ? " + " + esai + " esai" : ""}
+        </div>
+      </div>
+      <div className="acts">
+        <span className={"badge" + (sudah ? " ok" : "")}>{k.st}</span>
+        <button className="btn p" onClick={() => onStart(k.id)}>
+          {sudah ? "Lihat Hasil" : "Kerjakan"}
         </button>
       </div>
     </div>
@@ -137,8 +221,13 @@ export default function DashboardSiswa() {
   const [page, setPage] = useState("home");
   const [tugas, setTugas] = useState(initialTugas);
   const [ujian, setUjian] = useState(initialUjian);
+  const [kuis, setKuis] = useState(initialKuis);
   const [modal, setModal] = useState(null); // { type: 'view'|'quiz', id }
   const [toastMsg, setToastMsg] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [loginError, setLoginError] = useState("");
   const fileInputRef = useRef(null);
   const pendingUpload = useRef(null);
   const toastTimer = useRef(null);
@@ -190,14 +279,28 @@ export default function DashboardSiswa() {
     showToast("Mengunduh " + m.judul);
   };
 
-  const submitQuiz = (id, answers) => {
-    const u = ujian.find((x) => x.id === id);
-    if (!u) return;
-    const correct = u.q.filter((q, n) => Number(answers[n]) === q.a).length;
-    const score = Math.round((correct / u.q.length) * 100);
-    setUjian((list) => list.map((it) => (it.id === id ? { ...it, st: "Selesai · skor " + score } : it)));
-    setModal(null);
-    showToast("Jawaban terkirim");
+  const finishKuis = (id, h) => {
+    const st = h.skorPg !== null ? "Selesai · skor PG " + h.skorPg + (h.esai ? " · esai menunggu" : "") : "Selesai";
+    setKuis((list) => list.map((it) => (it.id === id ? { ...it, st, hasil: h } : it)));
+    showToast(h.otomatis ? "Waktu habis, jawaban dikumpulkan" : "Jawaban terkirim");
+  };
+
+  const finishExam = (id, h) => {
+    const st = h.skorPg !== null ? "Selesai · skor PG " + h.skorPg + (h.esai ? " · esai menunggu" : "") : "Selesai";
+    setUjian((list) => list.map((it) => (it.id === id ? { ...it, st, hasil: h } : it)));
+    showToast(h.otomatis ? "Waktu habis, jawaban dikumpulkan" : "Jawaban terkirim");
+  };
+
+  const masuk = (e) => {
+    e.preventDefault();
+    if (!username.trim() || !password) {
+      setLoginError("Isi username dan password dulu.");
+      return;
+    }
+    setPassword("");
+    setShowPw(false);
+    setLoginError("");
+    setLoggedIn(true);
   };
 
   if (!loggedIn) {
@@ -213,27 +316,31 @@ export default function DashboardSiswa() {
             <h1>Selamat Mengerjakan!</h1>
             <p className="login-sub">Login untuk melanjutkan ke sistem</p>
 
-            <label className="login-label">Username</label>
-            <div className="login-field">
-              <span>👤</span>
-              <input value="arya" disabled readOnly placeholder="Masukkan username Anda" />
-            </div>
+            <form onSubmit={masuk}>
+              <label className="login-label">Username</label>
+              <div className="login-field">
+                <span>👤</span>
+                <input type="text" value={username} onChange={(e) => { setUsername(e.target.value); setLoginError(""); }} placeholder="Masukkan username Anda" autoComplete="username" />
+              </div>
 
-            <label className="login-label">Password</label>
-            <div className="login-field">
-              <span>🔒</span>
-              <input type="password" value="••••••••" disabled readOnly placeholder="Masukkan password Anda" />
-              <span>👁️</span>
-            </div>
+              <label className="login-label">Password</label>
+              <div className="login-field">
+                <span>🔒</span>
+                <input type={showPw ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setLoginError(""); }} placeholder="Masukkan password Anda" autoComplete="current-password" />
+                <button type="button" className="eye" onClick={() => setShowPw((v) => !v)} title={showPw ? "Sembunyikan password" : "Lihat password"}>
+                  {showPw ? "🙈" : "👁️"}
+                </button>
+              </div>
 
-            <div className="login-actions">
-              <button className="btn p" onClick={() => setLoggedIn(true)}>
-                Login
-              </button>
-              <button className="btn login-forgot" onClick={() => showToast("Hubungi admin untuk reset password")}>
-                Lupa Password
-              </button>
-            </div>
+              {loginError && <p className="login-error">{loginError}</p>}
+
+              <div className="login-actions">
+                <button type="submit" className="btn p">Login</button>
+                <button type="button" className="btn login-forgot" onClick={() => showToast("Hubungi admin untuk reset password")}>
+                  Lupa Password
+                </button>
+              </div>
+            </form>
 
             <div className="login-footer">
               <b>LMS SMK Citra Negara</b>
@@ -327,6 +434,22 @@ export default function DashboardSiswa() {
                 </section>
                 <section className="card">
                   <h3>
+                    Kuis tersedia{" "}
+                    <span className="lnk" onClick={() => goto("kuis")}>
+                      Lihat semua
+                    </span>
+                  </h3>
+                  {kuis.filter((k) => !k.hasil).slice(0, 2).length ? (
+                    kuis
+                      .filter((k) => !k.hasil)
+                      .slice(0, 2)
+                      .map((k) => <KuisRow key={k.id} k={k} onStart={(id) => setModal({ type: "kuis", id })} />)
+                  ) : (
+                    <div className="row mu">Semua kuis sudah dikerjakan.</div>
+                  )}
+                </section>
+                <section className="card">
+                  <h3>
                     Materi terbaru{" "}
                     <span className="lnk" onClick={() => goto("materi")}>
                       Lihat semua
@@ -370,6 +493,18 @@ export default function DashboardSiswa() {
                     <TugasRow key={t.id} t={t} onUpload={startUpload} />
                   ))}
                 </section>
+              </>
+            )}
+
+            {page === "kuis" && (
+              <>
+                <h2>Kuis</h2>
+                <section className="card">
+                  {kuis.map((k) => (
+                    <KuisRow key={k.id} k={k} onStart={(id) => setModal({ type: "kuis", id })} />
+                  ))}
+                </section>
+                <p className="mu">Kuis dikerjakan langsung di sini dengan batas waktu. Soal pilihan ganda dinilai otomatis, esai dinilai guru.</p>
               </>
             )}
 
@@ -461,7 +596,10 @@ export default function DashboardSiswa() {
         <ViewMateriModal id={modal.id} onClose={() => setModal(null)} onDownload={downloadMateri} />
       )}
       {modal?.type === "quiz" && (
-        <QuizModal id={modal.id} ujian={ujian} onClose={() => setModal(null)} onSubmit={submitQuiz} />
+        <ExamModal id={modal.id} ujian={ujian} onClose={() => setModal(null)} onFinish={finishExam} />
+      )}
+      {modal?.type === "kuis" && (
+        <ExamModal id={modal.id} ujian={kuis} nama="kuis" onClose={() => setModal(null)} onFinish={finishKuis} />
       )}
 
       {toastMsg && <div id="toast">{toastMsg}</div>}
@@ -493,50 +631,163 @@ function ViewMateriModal({ id, onClose, onDownload }) {
   );
 }
 
-function QuizModal({ id, ujian, onClose, onSubmit }) {
+function ExamModal({ id, ujian, nama = "assessment", onClose, onFinish }) {
   const u = ujian.find((x) => x.id === id);
+  const [phase, setPhase] = useState(u && u.hasil ? "result" : "intro"); // intro | exam | result
+  const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState({});
-  if (!u) return null;
+  const [sisa, setSisa] = useState(u ? u.durasi * 60 : 0);
+  const [hasil, setHasil] = useState(u ? u.hasil : null);
+  const [konfirmasi, setKonfirmasi] = useState(false);
+  const answersRef = useRef({});
+  const doneRef = useRef(false);
+  answersRef.current = answers;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit(id, answers);
+  const selesai = (otomatis) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    const a = answersRef.current;
+    const pgList = u.soal.map((q, n) => ({ q, n })).filter((x) => x.q.tipe === "pg");
+    const benar = pgList.filter((x) => a[x.n] === x.q.a).length;
+    const h = {
+      benar,
+      totalPg: pgList.length,
+      skorPg: pgList.length ? Math.round((benar / pgList.length) * 100) : null,
+      esai: u.soal.filter((q) => q.tipe === "esai").length,
+      otomatis,
+    };
+    setHasil(h);
+    setPhase("result");
+    onFinish(id, h);
   };
 
+  useEffect(() => {
+    if (phase !== "exam") return;
+    const t = setInterval(() => setSisa((s) => s - 1), 1000);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "exam" && sisa <= 0) selesai(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sisa, phase]);
+
+  if (!u) return null;
+
+  const detik = Math.max(0, sisa);
+  const waktu = String(Math.floor(detik / 60)).padStart(2, "0") + ":" + String(detik % 60).padStart(2, "0");
+  const terjawab = (n) => (u.soal[n].tipe === "pg" ? answers[n] !== undefined : !!(answers[n] || "").trim());
+  const pgCount = u.soal.filter((q) => q.tipe === "pg").length;
+
+  const kosong = u.soal.filter((q, n) => !terjawab(n)).length;
+  const kirim = () => setKonfirmasi(true);
+
+  if (phase === "intro") {
+    return (
+      <div className="modal">
+        <div className="box exam">
+          <h3>{u.judul}</h3>
+          <p className="mu">{u.mapel}</p>
+          <div className="row" style={{ padding: "8px 0" }}><span className="mu">Waktu</span><b>{u.durasi} menit</b></div>
+          <div className="row" style={{ padding: "8px 0" }}><span className="mu">Soal pilihan ganda</span><b>{pgCount}</b></div>
+          <div className="row" style={{ padding: "8px 0" }}><span className="mu">Soal esai</span><b>{u.soal.length - pgCount}</b></div>
+          <p className="mu" style={{ margin: "12px 0" }}>
+            Waktu mulai berjalan setelah kamu klik Mulai. Jawaban dikumpulkan otomatis kalau waktu habis, dan {nama} hanya bisa dikerjakan satu kali.
+          </p>
+          <div className="acts">
+            <button className="btn" onClick={onClose}>Batal</button>
+            <button className="btn p" onClick={() => setPhase("exam")}>Mulai Mengerjakan</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "result" && hasil) {
+    return (
+      <div className="modal">
+        <div className="box exam">
+          <h3>Jawaban terkirim</h3>
+          <p className="mu">{u.judul}</p>
+          {hasil.otomatis && <p className="mu" style={{ color: "var(--badt)" }}>Waktu habis, jawaban dikumpulkan otomatis.</p>}
+          {hasil.skorPg !== null && (
+            <div className="row" style={{ padding: "10px 0" }}>
+              <span>Pilihan ganda: {hasil.benar} benar dari {hasil.totalPg} soal</span>
+              <b style={{ fontSize: 22 }}>{hasil.skorPg}</b>
+            </div>
+          )}
+          {hasil.esai > 0 && (
+            <div className="row" style={{ padding: "10px 0" }}>
+              <span>Esai: {hasil.esai} soal</span>
+              <span className="badge">Menunggu penilaian guru</span>
+            </div>
+          )}
+          <div className="acts" style={{ marginTop: 12 }}>
+            <button className="btn p" onClick={onClose}>Tutup</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (konfirmasi) {
+    return (
+      <div className="modal">
+        <div className="box exam">
+          <h3>Kumpulkan jawaban?</h3>
+          <p className="mu">
+            {kosong ? "Masih ada " + kosong + " soal belum dijawab. " : "Semua soal sudah dijawab. "}
+            Setelah dikumpulkan, jawaban tidak bisa diubah.
+          </p>
+          <div className="acts">
+            <button className="btn" onClick={() => setKonfirmasi(false)}>Kembali</button>
+            <button className="btn p" onClick={() => selesai(false)}>Ya, Kumpulkan</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const q = u.soal[idx];
   return (
     <div className="modal">
-      <div className="box">
-        <h3>{u.judul}</h3>
-        <form onSubmit={handleSubmit}>
-          {u.q.map((q, n) => (
-            <div className="q" key={n}>
-              <b>
-                {n + 1}. {q.t}
-              </b>
-              {q.o.map((o, j) => (
-                <label key={j}>
-                  <input
-                    type="radio"
-                    name={"q" + n}
-                    value={j}
-                    required
-                    checked={answers[n] === String(j)}
-                    onChange={(e) => setAnswers((a) => ({ ...a, [n]: e.target.value }))}
-                  />{" "}
-                  {o}
-                </label>
-              ))}
-            </div>
+      <div className="box exam">
+        <div className="exam-head">
+          <h3>{u.judul}</h3>
+          <span className={"timer" + (detik <= 60 ? " warn" : "")}>⏱ {waktu}</span>
+        </div>
+        <div className="qnav">
+          {u.soal.map((_, n) => (
+            <button key={n} className={(terjawab(n) ? "done " : "") + (n === idx ? "cur" : "")} onClick={() => setIdx(n)}>
+              {n + 1}
+            </button>
           ))}
-          <div className="acts">
-            <button type="button" className="btn" onClick={onClose}>
-              Batal
-            </button>
-            <button type="submit" className="btn p">
-              Kirim jawaban
-            </button>
+        </div>
+        <p className="mu">Soal {idx + 1} dari {u.soal.length} · {q.tipe === "pg" ? "Pilihan ganda" : "Esai"}</p>
+        <p style={{ fontWeight: 600, margin: "6px 0 10px" }}>{q.t}</p>
+        {q.tipe === "pg" ? (
+          q.o.map((o, j) => (
+            <label key={j} className={"opt" + (answers[idx] === j ? " sel" : "")}>
+              <input type="radio" name={"q" + idx} checked={answers[idx] === j} onChange={() => setAnswers((a) => ({ ...a, [idx]: j }))} />
+              <span>{o}</span>
+            </label>
+          ))
+        ) : (
+          <textarea className="esai" placeholder="Tulis jawabanmu di sini..." value={answers[idx] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [idx]: e.target.value }))} />
+        )}
+        <div className="acts" style={{ justifyContent: "space-between", marginTop: 14 }}>
+          <button className="btn" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>Sebelumnya</button>
+          {idx < u.soal.length - 1 ? (
+            <button className="btn p" onClick={() => setIdx(idx + 1)}>Selanjutnya</button>
+          ) : (
+            <button className="btn p" onClick={kirim}>Kumpulkan</button>
+          )}
+        </div>
+        {idx < u.soal.length - 1 && (
+          <div className="acts" style={{ marginTop: 8 }}>
+            <button className="btn" onClick={kirim}>Kumpulkan sekarang</button>
           </div>
-        </form>
+        )}
       </div>
     </div>
   );
@@ -590,7 +841,7 @@ aside{width:232px;background:var(--brand);color:#fff;display:flex;flex-direction
 .brand{display:flex;gap:10px;align-items:center;padding:18px;border-bottom:1px solid #ffffff22}
 .logo{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0}
 .brand b{font-size:13px;line-height:1.2;display:block}.brand small{font-size:11px;opacity:.7}
-nav{flex:1;padding:14px;display:flex;flex-direction:column;gap:6px}
+nav{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
 aside button{background:none;border:0;color:#ffffffe6;text-align:left;padding:9px 14px;border-radius:999px;cursor:pointer;font:inherit}
 aside button:hover{background:#ffffff1a}
 aside button.on{background:#fff;color:var(--brand);font-weight:600}
@@ -624,8 +875,21 @@ th{color:var(--mu);font-weight:500;font-size:12px}
 .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
 .box{background:var(--card);border-radius:14px;padding:20px;width:100%;max-width:460px;max-height:85vh;overflow:auto}
 .box h3{margin:0 0 10px}.q{margin:12px 0}.q label{display:block;padding:3px 0;cursor:pointer}
-.login{position:fixed;inset:0;background:linear-gradient(180deg,#243b52,#3B5B7A);display:grid;place-items:center;z-index:20;padding:16px}
-.login-box{background:var(--card);border-radius:22px;padding:32px 28px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(15,23,42,.35)}
+.exam{max-width:620px}
+.exam-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.exam-head h3{margin:0;font-size:16px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;background:var(--ok);color:var(--okt);padding:5px 12px;border-radius:99px;white-space:nowrap}
+.timer.warn{background:var(--bad);color:var(--badt)}
+.qnav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.qnav button{width:30px;height:30px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer;font:inherit;font-size:12px}
+.qnav button.done{background:var(--ok);border-color:#b7e3c4}
+.qnav button.cur{background:var(--brand);border-color:var(--brand);color:#fff}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;margin:8px 0;cursor:pointer}
+.opt.sel{border-color:var(--brand);background:#3B5B7A12}
+.esai{width:100%;min-height:130px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;font:inherit;resize:vertical;background:var(--bg);color:var(--tx)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.login{position:fixed;inset:0;background:linear-gradient(180deg,#243b52,#3B5B7A);display:flex;z-index:20;padding:16px;overflow-y:auto}
+.login-box{margin:auto;background:var(--card);border-radius:22px;padding:32px 28px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(15,23,42,.35)}
 .login-top{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
 .login-logo{width:70px;height:70px;object-fit:contain;flex-shrink:0}
 .login-top-illus{flex-shrink:0}
@@ -635,6 +899,8 @@ th{color:var(--mu);font-weight:500;font-size:12px}
 .login-label{display:block;text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--mu);text-transform:uppercase;margin:14px 0 6px}
 .login-field{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
 .login-field input{flex:1;border:0;background:transparent;font:inherit;color:var(--tx);outline:none;padding:0}
+.login-error{color:var(--badt);font-size:12px;margin:10px 0 0;text-align:left}
+.eye{background:none;border:0;cursor:pointer;padding:0;font-size:16px;line-height:1}
 .login-actions{display:flex;gap:10px;margin-top:20px}
 .login-actions .btn{flex:1;padding:10px 0}
 .login-forgot{background:var(--brand);color:#fff;border-color:var(--brand);opacity:.85}
