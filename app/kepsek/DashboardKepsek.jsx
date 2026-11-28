@@ -320,7 +320,7 @@ main{flex:1;min-width:0}
 .top span{color:var(--brand);font-weight:600;font-size:12px;letter-spacing:.03em}
 .me{display:flex;gap:10px;align-items:center;text-align:right;line-height:1.2}
 .av{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
-#view{padding:24px;max-width:1100px}
+#view{padding:24px;width:100%}
 h2{margin:0 0 4px;font-size:18px}.sub{color:var(--mu);margin:0 0 16px;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .stat{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px}

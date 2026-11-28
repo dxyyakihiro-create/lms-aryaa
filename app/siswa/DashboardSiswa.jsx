@@ -851,7 +851,7 @@ main{flex:1;min-width:0}
 .top span{color:var(--lk);font-weight:600;font-size:12px;letter-spacing:.03em}
 .me{display:flex;gap:10px;align-items:center;text-align:right;line-height:1.2}
 .av{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
-#view{padding:24px;max-width:1100px}
+#view{padding:24px;width:100%}
 h2{margin:0 0 14px;font-size:18px}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 18px}
 .quick button{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:16px;cursor:pointer;font:inherit;font-weight:600}

@@ -76,16 +76,16 @@ const LANGKAH = [
 
 // href = alamat halaman tiap peran (sesuaikan dengan folder di app/)
 const DAFTAR_PERAN = [
-  { href: "/siswa", nama: "Siswa", ket: "Materi, tugas, kuis, nilai" },
-  { href: "/guru", nama: "Guru", ket: "Kelola materi dan nilai" },
-  { href: "/admin", nama: "Admin", ket: "Kelola data sekolah" },
-  { href: "/kurikulum", nama: "Kurikulum", ket: "Mapel dan jadwal" },
-  { href: "/kepsek", nama: "Kepala Sekolah", ket: "Pantau sekolah" },
+  { href: "/login", nama: "Siswa", ket: "Materi, tugas, kuis, nilai" },
+  { href: "/login", nama: "Guru", ket: "Kelola materi dan nilai" },
+  { href: "/login", nama: "Admin", ket: "Kelola data sekolah" },
+  { href: "/login", nama: "Kurikulum", ket: "Mapel dan jadwal" },
+  { href: "/login", nama: "Kepala Sekolah", ket: "Pantau sekolah" },
 ];
 
 /* ========================== 2. KOMPONEN ========================== */
 
-function Ikon({ size = 24, sw = 2, children }) {
+function Ikon({ size = 24, sw = 2, children }: { size?: number; sw?: number; children?: React.ReactNode }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -112,7 +112,7 @@ export default function Home() {
 
   // Tutup popup dengan tombol Esc
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && setModalBuka(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setModalBuka(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -260,7 +260,7 @@ export default function Home() {
         <div className="lc-modal" onClick={(e) => e.target === e.currentTarget && setModalBuka(false)}>
           <div className="lc-box" role="dialog" aria-modal="true" aria-label="Masuk sebagai">
             <h3>Masuk sebagai</h3>
-            <p>Pilih peran kamu untuk melanjutkan.</p>
+            <p>Pilih peran kamu untuk melanjutkan, lalu masukkan email dan password.</p>
             <div className="lc-rl">
               {DAFTAR_PERAN.map((r) => (
                 <Link key={r.href} href={r.href}>{r.nama} <small>{r.ket}</small></Link>
