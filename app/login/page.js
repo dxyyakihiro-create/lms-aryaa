@@ -1,22 +1,18 @@
 "use client";
 
-/**
- * Halaman Login — LMS SMK Citra Negara
- * Letak file: app/login/page.tsx  →  http://localhost:3000/login
- *
- * Isi:
- *   - Form email + password (validasi sederhana di browser).
- *   - Submit ke POST /api/auth/login.
- *   - Kalau sukses → nama & peran disimpan di localStorage, lalu diarahkan
- *     ke dashboard sesuai peran. Kalau gagal → pesan error tampil.
- *   - Link daftar akun baru (mode register) di halaman yang sama.
- */
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-// Halaman dashboard tiap peran (sesuaikan kalau folder berubah)
+// Akun demo (password: password123) — diisi dari seed.js
+const AKUN_DEMO = [
+  { nama: "Admin Sekolah", email: "admin@sekolah.sch.id", role: "Admin" },
+  { nama: "Sari Wulandari", email: "guru@sekolah.sch.id", role: "Guru" },
+  { nama: "Ahmad Fauzi", email: "siswa@sekolah.sch.id", role: "Siswa" },
+  { nama: "Joko Prasetyo", email: "kurikulum@sekolah.sch.id", role: "Kurikulum" },
+  { nama: "Hj. Ratna Dewi", email: "kepsek@sekolah.sch.id", role: "Kepala Sekolah" },
+];
+
 const TUJUAN = {
   "Admin": "/admin",
   "Guru": "/guru",
@@ -27,14 +23,14 @@ const TUJUAN = {
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState("login"); // "login" | "register"
-  const [form, setForm] = useState({ name: "", email: "", password: "", role: "Siswa" });
+  const [mode, setMode] = useState("login");
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [proses, setProses] = useState(false);
 
-  const ganti = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [e.target.name]: e.target.value });
+  const ganti = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e) {
     e.preventDefault();
     setError("");
 
@@ -54,21 +50,32 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
+
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        setError(`Server membalas error (${res.status}). File API tidak ketemu atau crash.`);
+        return;
+      }
 
       if (!res.ok) {
         setError(data.error || "Gagal memproses. Coba lagi.");
       } else {
-        // Simpan info sesi sederhana (untuk demo; produksi pakai JWT/session)
         localStorage.setItem("user", JSON.stringify(data));
-        router.push(TUJUAN[data.role as keyof typeof TUJUAN] || "/");
+        router.push(TUJUAN[data.role] || "/");
       }
     } catch {
-      setError("Tidak bisa terhubung ke server.");
+      setError("Tidak bisa terhubung ke server. Pastikan npm run dev masih jalan.");
     } finally {
       setProses(false);
     }
   }
+
+  const isiDemo = (a) => {
+    setForm({ ...form, email: a.email, password: "password123" });
+    setError("");
+  };
 
   return (
     <div
@@ -90,22 +97,14 @@ export default function LoginPage() {
           {mode === "login" ? "Masuk" : "Daftar Akun"}
         </h1>
         <p style={{ margin: "0 0 22px", color: "#64748b", fontSize: 14 }}>
-          {mode === "login" ? "Masukkan email dan password kamu." : "Isi data untuk membuat akun baru."}
+          {mode === "login" ? "Masukkan email dan password kamu." : "Isi data untuk membuat akun siswa baru."}
         </p>
 
         <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
           {mode === "register" && (
-            <>
-              <Field label="Nama lengkap">
-                <input name="name" value={form.name} onChange={ganti} placeholder="Nama kamu"
-                  style={stInput} />
-              </Field>
-              <Field label="Peran">
-                <select name="role" value={form.role} onChange={ganti} style={stInput}>
-                  {Object.keys(TUJUAN).map((r) => <option key={r}>{r}</option>)}
-                </select>
-              </Field>
-            </>
+            <Field label="Nama lengkap">
+              <input name="name" value={form.name} onChange={ganti} placeholder="Nama kamu" style={stInput} />
+            </Field>
           )}
 
           <Field label="Email">
@@ -120,7 +119,7 @@ export default function LoginPage() {
           {error && (
             <p style={{
               margin: 0, padding: "10px 14px", borderRadius: 12, background: "#fee2e2",
-              color: "#b91c1c", fontSize: 13.5
+              color: "#b91c1c", fontSize: 13.5,
             }}>{error}</p>
           )}
 
@@ -135,18 +134,43 @@ export default function LoginPage() {
         <p style={{ margin: "20px 0 0", textAlign: "center", fontSize: 13.5, color: "#64748b" }}>
           {mode === "login" ? "Belum punya akun? " : "Sudah punya akun? "}
           <button
+            type="button"
             onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}
             style={{ background: "none", border: 0, color: "#3B5B7A", fontWeight: 700, cursor: "pointer", font: "inherit", textDecoration: "underline" }}
           >
             {mode === "login" ? "Daftar di sini" : "Masuk di sini"}
           </button>
         </p>
+
+        {mode === "login" && (
+          <div style={{ marginTop: 22, borderTop: "1px solid #e2e8f0", paddingTop: 18 }}>
+            <p style={{ margin: "0 0 4px", fontSize: 13.5, fontWeight: 700 }}>
+              Akun demo <span style={{ color: "#64748b", fontWeight: 500 }}>(password: password123)</span>
+            </p>
+            <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
+              {AKUN_DEMO.map((a) => (
+                <button key={a.email} type="button" onClick={() => isiDemo(a)}
+                  style={{
+                    display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10,
+                    border: "1px solid #e2e8f0", borderRadius: 12, padding: "10px 12px",
+                    background: "#f8fafc", cursor: "pointer", font: "inherit", textAlign: "left",
+                  }}>
+                  <span>
+                    <b style={{ display: "block", fontSize: 13.5 }}>{a.nama}</b>
+                    <small style={{ color: "#64748b", fontSize: 12.5 }}>{a.email} · {a.role}</small>
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#3B5B7A", whiteSpace: "nowrap" }}>Pakai →</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }) {
   return (
     <label style={{ display: "grid", gap: 6, fontSize: 13.5, fontWeight: 600 }}>
       {label}

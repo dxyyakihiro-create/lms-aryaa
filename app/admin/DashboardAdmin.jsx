@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   LayoutGrid,
   School,
@@ -478,6 +479,7 @@ function LoginScreen({ onLogin }) {
 export default function DashboardAdmin() {
   const [page, setPage] = useState("dashboard");
   const [loggedIn, setLoggedIn] = useState(true);
+  const router = useRouter();
 
   const kelasApi = useCollection("/api/kelas");
   const siswaApi = useCollection("/api/siswa");
@@ -542,7 +544,10 @@ export default function DashboardAdmin() {
 
         <div className="border-t border-white/10 px-4 py-5">
           <button
-            onClick={() => setLoggedIn(false)}
+            onClick={() => {
+              setLoggedIn(false);
+              router.push("/");
+            }}
             className="flex w-full items-center gap-2.5 rounded-full px-4 py-2 text-sm text-red-300 hover:bg-white/10"
           >
             <LogOut size={16} />

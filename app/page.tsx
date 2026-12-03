@@ -14,7 +14,7 @@
  *   4. GAMBAR   → logo & foto sekolah (base64) di bagian paling bawah.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 /* ============================= 1. DATA ============================= */
@@ -68,19 +68,19 @@ const ALASAN = [
 ];
 
 const LANGKAH = [
-  ["Masuk", "Klik tombol Masuk, lalu pilih peran kamu."],
+  ["Masuk", "Klik tombol Masuk, lalu isi email dan password kamu."],
   ["Pilih menu", "Buka materi, tugas dan kuis, nilai, atau pengumuman dari menu samping."],
   ["Kerjakan atau kelola", "Siswa mengerjakan tugas dan kuis, guru membuat materi dan menilai."],
   ["Pantau hasil", "Lihat nilai dan perkembangan kapan saja."],
 ];
 
-// href = alamat halaman tiap peran (sesuaikan dengan folder di app/)
-const DAFTAR_PERAN = [
-  { href: "/login", nama: "Siswa", ket: "Materi, tugas, kuis, nilai" },
-  { href: "/login", nama: "Guru", ket: "Kelola materi dan nilai" },
-  { href: "/login", nama: "Admin", ket: "Kelola data sekolah" },
-  { href: "/login", nama: "Kurikulum", ket: "Mapel dan jadwal" },
-  { href: "/login", nama: "Kepala Sekolah", ket: "Pantau sekolah" },
+// Daftar akun demo (ditampilkan di halaman login)
+export const AKUN_DEMO = [
+  { nama: "Admin Sekolah", email: "admin@sekolah.sch.id", role: "Admin", ket: "Kelola data sekolah" },
+  { nama: "Sari Wulandari", email: "guru@sekolah.sch.id", role: "Guru", ket: "Kelola materi dan nilai" },
+  { nama: "Ahmad Fauzi", email: "siswa@sekolah.sch.id", role: "Siswa", ket: "Materi, tugas, kuis, nilai" },
+  { nama: "Joko Prasetyo", email: "kurikulum@sekolah.sch.id", role: "Kurikulum", ket: "Mapel dan jadwal" },
+  { nama: "Hj. Ratna Dewi", email: "kepsek@sekolah.sch.id", role: "Kepala Sekolah", ket: "Pantau sekolah" },
 ];
 
 /* ========================== 2. KOMPONEN ========================== */
@@ -105,17 +105,7 @@ function Merek() {
 
 export default function Home() {
   const [menuBuka, setMenuBuka] = useState(false);   // menu hamburger (HP)
-  const [modalBuka, setModalBuka] = useState(false); // popup "Masuk sebagai"
-
-  const bukaMasuk = () => { setModalBuka(true); setMenuBuka(false); };
   const tutupMenu = () => setMenuBuka(false);
-
-  // Tutup popup dengan tombol Esc
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setModalBuka(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
     <div className="lc">
@@ -132,7 +122,7 @@ export default function Home() {
             <a href="#tentang" onClick={tutupMenu}>Tentang</a>
             <a href="#cara" onClick={tutupMenu}>Cara Pakai</a>
           </nav>
-          <button className="lc-btn lc-sky lc-top-btn" onClick={bukaMasuk}>Masuk</button>
+          <Link className="lc-btn lc-sky lc-top-btn" href="/login">Masuk</Link>
           <button className="lc-burger" aria-label="Buka menu" onClick={() => setMenuBuka((v) => !v)}>
             <Ikon size={26}><path d="M4 6h16M4 12h16M4 18h16" /></Ikon>
           </button>
@@ -150,10 +140,10 @@ export default function Home() {
               dan pengumuman dalam satu tempat yang mudah diakses guru dan siswa kapan saja, di mana saja.
             </p>
             <div className="lc-cta-row">
-              <button className="lc-btn lc-sky" onClick={bukaMasuk}>
+              <Link className="lc-btn lc-sky" href="/login">
                 <Ikon size={16} sw={2.2}><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></Ikon>
                 Masuk
-              </button>
+              </Link>
               <a className="lc-btn lc-ghost" href="#fitur">Pelajari Fitur →</a>
             </div>
           </div>
@@ -242,7 +232,7 @@ export default function Home() {
           <div className="lc-band" style={{ marginTop: 56 }}>
             <h2>Siap mulai belajar?</h2>
             <p>Masuk dan akses semua yang kamu butuhkan di LMS SMK Citra Negara.</p>
-            <button className="lc-btn lc-gold" onClick={bukaMasuk}>Masuk Sekarang</button>
+            <Link className="lc-btn lc-gold" href="/login">Masuk Sekarang</Link>
           </div>
         </div>
       </section>
@@ -255,21 +245,6 @@ export default function Home() {
         </div>
       </footer>
 
-      {/* ---------- Popup pilih peran ---------- */}
-      {modalBuka && (
-        <div className="lc-modal" onClick={(e) => e.target === e.currentTarget && setModalBuka(false)}>
-          <div className="lc-box" role="dialog" aria-modal="true" aria-label="Masuk sebagai">
-            <h3>Masuk sebagai</h3>
-            <p>Pilih peran kamu untuk melanjutkan, lalu masukkan email dan password.</p>
-            <div className="lc-rl">
-              {DAFTAR_PERAN.map((r) => (
-                <Link key={r.href} href={r.href}>{r.nama} <small>{r.ket}</small></Link>
-              ))}
-            </div>
-            <button className="lc-close" onClick={() => setModalBuka(false)}>Tutup</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

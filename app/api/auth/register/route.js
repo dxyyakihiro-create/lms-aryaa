@@ -1,28 +1,57 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
+import { MongoClient } from "mongodb";
 import bcrypt from "bcryptjs";
-import { connectDB } from "../../../lib/mongodb";
-import { User } from "../../../models";
 
-export async function POST(request) {
+export const runtime = "nodejs";
+
+export async function POST(req) {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    return NextResponse.json(
+      { error: "MONGODB_URI kosong. Cek .env.local lalu restart server." },
+      { status: 500 }
+    );
+  }
+
+  let client;
   try {
-    await connectDB();
-    const { name, email, password, role } = await request.json();
-
-    if (!name?.trim() || !email?.trim() || !password || !role) {
-      return NextResponse.json({ error: "Nama, email, password, dan peran wajib diisi" }, { status: 400 });
-    }
-    if (password.length < 6) {
-      return NextResponse.json({ error: "Password minimal 6 karakter" }, { status: 400 });
+    const { name, email, password } = await req.json();
+    if (!name?.trim() || !email?.trim() || !password || password.length < 6) {
+      return NextResponse.json(
+        { error: "Data tidak lengkap atau password minimal 6 karakter." },
+        { status: 400 }
+      );
     }
 
-    const ada = await User.findOne({ email: email.toLowerCase().trim() });
-    if (ada) return NextResponse.json({ error: "Email sudah terdaftar" }, { status: 409 });
+    client = new MongoClient(uri);
+    await client.connect();
+    const users = client.db("lms").collection("users");
+    const emailBersih = String(email).trim().toLowerCase();
 
-    const hash = await bcrypt.hash(password, 10);
-    const user = await User.create({ name: name.trim(), email: email.toLowerCase().trim(), password: hash, role });
-    return NextResponse.json({ id: String(user._id), name: user.name, email: user.email, role: user.role }, { status: 201 });
+    if (await users.findOne({ email: emailBersih })) {
+      return NextResponse.json({ error: "Email sudah terdaftar." }, { status: 409 });
+    }
+
+    // Peran SELALU Siswa dari server, apa pun yang dikirim dari form
+    const role = "Siswa";
+    const hasil = await users.insertOne({
+      name: name.trim(),
+      email: emailBersih,
+      password: await bcrypt.hash(password, 10),
+      role,
+      createdAt: new Date(),
+    });
+
+    return NextResponse.json({
+      id: hasil.insertedId.toString(),
+      name: name.trim(),
+      email: emailBersih,
+      role,
+    });
   } catch (err) {
-    console.error(err);
-    return NextResponse.json({ error: "Terjadi kesalahan di server" }, { status: 500 });
+    console.error("REGISTER ERROR:", err);
+    return NextResponse.json({ error: "Error server: " + err.message }, { status: 500 });
+  } finally {
+    if (client) await client.close();
   }
 }
