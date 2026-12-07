@@ -253,7 +253,7 @@ export default function Home() {
 
 const CSS = `
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-.lc{--navy:#3B5B7A;--navy-d:#2C4661;--navy-x:#243b52;--gold:#c9a227;--sky:#8fb3d6;--bg:#f4f7fa;--card:#fff;--tx:#1f2933;--mu:#64748b;--ln:#e2e8f0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lc{--navy:#3B5B7A;--navy-d:#2C4661;--navy-x:#243b52;--gold:#3B5B7A;--sky:#8fb3d6;--bg:#f4f7fa;--card:#fff;--tx:#1f2933;--mu:#64748b;--ln:#e2e8f0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
 .lc *{box-sizing:border-box}
 .lc{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -271,7 +271,7 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-t
 .lc-btn:hover{transform:translateY(-2px)}
 .lc-btn.lc-sky{background:var(--sky);color:var(--navy-x)}.lc-btn.lc-sky:hover{background:#a6c4e0}
 .lc-btn.lc-ghost{background:transparent;color:#fff;border:1.5px solid #ffffff66}.lc-btn.lc-ghost:hover{background:#ffffff14}
-.lc-btn.lc-gold{background:var(--gold);color:#fff}.lc-btn.lc-gold:hover{background:#b8921f}
+.lc-btn.lc-gold{background:var(--sky);color:#243b52}.lc-btn.lc-gold:hover{background:#a6c4e0}
 .lc-burger{display:none;background:none;border:0;color:#fff;cursor:pointer;padding:6px}
 .lc-hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#3B5B7A 0%,#2C4661 55%,#243b52 100%)}
 .lc-hero::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:#ffffff0d;right:-140px;top:-190px}
