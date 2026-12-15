@@ -3,8 +3,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/mongodb"; // <- sesuaikan
-import Siswa from "@/models/Siswa"; // <- sesuaikan
-import Guru from "@/models/Guru"; // <- sesuaikan
+import { Siswa, Guru } from "@/models/index";
 
 const CFG = {
   siswa: { Model: Siswa, idKey: "nis", fields: ["name", "nis", "kelas", "jenisKelamin"] },
