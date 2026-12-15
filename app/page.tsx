@@ -75,7 +75,7 @@ const LANGKAH = [
 ];
 
 // Daftar akun demo (ditampilkan di halaman login)
-export const AKUN_DEMO = [
+const AKUN_DEMO = [
   { nama: "Admin Sekolah", email: "admin@sekolah.sch.id", role: "Admin", ket: "Kelola data sekolah" },
   { nama: "Sari Wulandari", email: "guru@sekolah.sch.id", role: "Guru", ket: "Kelola materi dan nilai" },
   { nama: "Ahmad Fauzi", email: "siswa@sekolah.sch.id", role: "Siswa", ket: "Materi, tugas, kuis, nilai" },
